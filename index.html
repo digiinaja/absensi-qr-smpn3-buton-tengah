@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_self">
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1">
+
+  <title>Absensi QR SMPN 3 Buton Tengah</title>
+
+  <script src="https://unpkg.com/html5-qrcode"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #172554;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #063b82, #0875c9);
+      color: white;
+      padding: 25px 18px;
+      text-align: center;
+      border-radius: 0 0 25px 25px;
+    }
+
+    .header h2 {
+      margin: 5px 0;
+      font-size: 21px;
+    }
+
+    .header p {
+      margin: 6px 0;
+      font-size: 13px;
+    }
+
+    .container {
+      max-width: 520px;
+      margin: 18px auto;
+      padding: 0 15px 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 19px;
+      border-radius: 17px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,.06);
+    }
+
+    .status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+
+    .online {
+      color: #15803d;
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin: 12px 0 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 15px;
+      background: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .btn-blue {
+      background: #0759ad;
+      color: white;
+    }
+
+    .btn-green {
+      background: #15803d;
+      color: white;
+    }
+
+    .btn-gray {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    #reader {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .scanner-note {
+      color: #64748b;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .result {
+      display: none;
+      padding: 15px;
+      border-radius: 12px;
+      margin-top: 15px;
+      line-height: 1.6;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
+    .success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .warning {
+      display: block;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #eff6ff;
+      padding: 17px;
+      border-radius: 12px;
+    }
+
+    .summary strong {
+      font-size: 28px;
+      color: #0759ad;
+    }
+
+    .student {
+      display: none;
+      background: #f0fdf4;
+      padding: 14px;
+      border-radius: 10px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 11px;
+      padding: 15px;
+    }
+
+    .small {
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header">
+    <div style="font-size:36px">📷</div>
+    <h2>ABSENSI QR</h2>
+    <p>SMP NEGERI 3 BUTON TENGAH</p>
+    <p>Sistem Absensi Digital Siswa</p>
+  </div>
+
+  <div class="container">
+
+    <div class="card">
+
+      <div class="status">
+        <span>Status Aplikasi</span>
+        <span class="online" id="connection">
+          Memeriksa...
+        </span>
+      </div>
+
+      <div class="summary">
+        <div>
+          <b>Absensi Hari Ini</b>
+          <div class="small" id="today"></div>
+        </div>
+
+        <strong id="total">0</strong>
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <h3>📋 Data Pembelajaran</h3>
+
+      <label>Nama Guru</label>
+      <input
+        type="text"
+        id="teacher"
+        placeholder="Masukkan nama guru">
+
+      <label>PIN Guru</label>
+      <input
+        type="password"
+        id="teacherPin"
+        inputmode="numeric"
+        autocomplete="current-password"
+        placeholder="Masukkan PIN guru">
+
+      <label>Mata Pelajaran</label>
+      <input
+        type="text"
+        id="subject"
+        placeholder="Contoh: PPKn">
+
+      <label>Kelas</label>
+      <input
+        type="text"
+        id="studentClass"
+        value="IX B"
+        placeholder="Contoh: IX B">
+
+      <label>Jam / Sesi</label>
+      <select id="period">
+        <option value="">Pilih sesi</option>
+        <option value="Jam 1">Jam 1</option>
+        <option value="Jam 2">Jam 2</option>
+        <option value="Jam 3">Jam 3</option>
+        <option value="Jam 4">Jam 4</option>
+        <option value="Jam 5">Jam 5</option>
+        <option value="Jam 6">Jam 6</option>
+        <option value="Jam 7">Jam 7</option>
+        <option value="Jam 8">Jam 8</option>
+        <option value="Sesi Pagi">Sesi Pagi</option>
+        <option value="Sesi Siang">Sesi Siang</option>
+      </select>
+
+      <label>Status Kehadiran</label>
+      <select id="attendanceStatus">
+        <option value="Hadir">Hadir</option>
+        <option value="Terlambat">Terlambat</option>
+      </select>
+
+    </div>
+
+    <div class="card">
+
+      <h3>📸 Pemindai QR Code</h3>
+
+      <div id="reader"></div>
+
+      <button
+        class="btn-blue"
+        id="startButton"
+        onclick="startScanner()">
+        BUKA KAMERA
+      </button>
+
+      <button
+        class="btn-gray"
+        id="stopButton"
+        onclick="stopScanner()">
+        TUTUP KAMERA
+      </button>
+
+      <p class="scanner-note">
+        Arahkan kamera HP ke QR Code siswa.
+        Pastikan izin kamera sudah diberikan.
+      </p>
+
+      <div id="studentInfo" class="student"></div>
+
+      <div id="result" class="result"></div>
+
+    </div>
+
+    <div class="card">
+
+      <h3>📝 Petunjuk Penggunaan</h3>
+
+      <p class="small">
+        1. Isi nama guru dan mata pelajaran.
+        <br>
+        2. Pilih kelas dan jam pelajaran.
+        <br>
+        3. Tekan tombol BUKA KAMERA.
+        <br>
+        4. Arahkan kamera ke QR Code siswa.
+        <br>
+        5. Tunggu hingga muncul pemberitahuan.
+        <br>
+        6. Data tersimpan otomatis ke Google Spreadsheet.
+      </p>
+
+    </div>
+
+  </div>
+
+  <footer>
+    © SMP Negeri 3 Buton Tengah
+    <br>
+    Aplikasi Absensi QR Digital
+  </footer>
+
+<script>
+  // URL Web App Google Apps Script. Jangan diganti dengan URL GitHub Pages.
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbymXLv0c8hsWq4hr4Tw-O9Lq9b2_LM4nrEz1syCl05HdVurFkMbfHg7HyOhsCpEwZStTw/exec';
+  const API_CHANNEL = 'ABSENSI_QR_SMPN3_RESPONSE';
+
+  let scanner = null;
+  let scannerRunning = false;
+  let processing = false;
+  let lastText = '';
+  let lastTime = 0;
+
+  // Komunikasi lintas domain memakai form POST tersembunyi + iframe.
+  // PIN dan data tidak ditempatkan pada URL.
+  function callApi(action, payload = {}) {
+    return new Promise((resolve, reject) => {
+      const requestId = 'req_' + Date.now() + '_' +
+        Math.random().toString(36).slice(2);
+
+      const iframe = document.createElement('iframe');
+      iframe.name = 'absensi_frame_' + requestId;
+      iframe.style.display = 'none';
+      iframe.setAttribute('aria-hidden', 'true');
+
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = GAS_WEB_APP_URL;
+      form.target = iframe.name;
+      form.style.display = 'none';
+
+      const fields = {
+        action: action,
+        requestId: requestId,
+        payload: JSON.stringify(payload)
+      };
+
+      Object.keys(fields).forEach((key) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = fields[key];
+        form.appendChild(input);
+      });
+
+      let finished = false;
+      const cleanup = () => {
+        window.removeEventListener('message', onMessage);
+        form.remove();
+        iframe.remove();
+      };
+
+      const timer = setTimeout(() => {
+        if (finished) return;
+        finished = true;
+        cleanup();
+        reject(new Error(
+          'Server tidak memberikan respons. Periksa URL Web App dan deployment.'
+        ));
+      }, 30000);
+
+      function onMessage(event) {
+        let message = event.data;
+
+        // Respons Apps Script dikirim sebagai JSON string.
+        if (typeof message === 'string') {
+          try { message = JSON.parse(message); } catch (_) { return; }
+        }
+
+        if (!message ||
+            message.channel !== API_CHANNEL ||
+            message.requestId !== requestId) {
+          return;
+        }
+
+        if (finished) return;
+        finished = true;
+        clearTimeout(timer);
+        cleanup();
+
+        if (message.okTransport) {
+          resolve(message.data);
+        } else {
+          reject(new Error(message.error || 'Respons server tidak valid.'));
+        }
+      }
+
+      window.addEventListener('message', onMessage);
+      document.body.appendChild(iframe);
+      document.body.appendChild(form);
+      form.submit();
+    });
+  }
+
+  function getPin() {
+    return document.getElementById('teacherPin').value.trim();
+  }
+
+  function checkConnection() {
+    callApi('ping')
+      .then((data) => {
+        document.getElementById('connection').textContent =
+          data && data.ok ? '● ONLINE' : '● ERROR';
+      })
+      .catch(() => {
+        document.getElementById('connection').textContent = '● OFFLINE';
+      });
+  }
+
+  function loadSummary() {
+    const pin = getPin();
+    if (!pin) {
+      document.getElementById('total').textContent = '—';
+      document.getElementById('today').textContent = 'Masukkan PIN guru';
+      return;
+    }
+
+    callApi('summary', { pin: pin })
+      .then((data) => {
+        if (data && data.ok) {
+          document.getElementById('total').textContent = data.total;
+          document.getElementById('today').textContent = data.date;
+        } else {
+          throw new Error(data && data.message ? data.message : 'Gagal memuat ringkasan.');
+        }
+      })
+      .catch((err) => {
+        document.getElementById('today').textContent = err.message;
+      });
+  }
+
+  function showMessage(message, type) {
+    const box = document.getElementById('result');
+    box.className = 'result ' + type;
+    box.textContent = message;
+  }
+
+  function showStudent(student) {
+    const box = document.getElementById('studentInfo');
+    box.style.display = 'block';
+    box.innerHTML = '';
+
+    const title = document.createElement('b');
+    title.textContent = 'IDENTITAS SISWA';
+
+    const id = document.createElement('div');
+    id.textContent = 'ID: ' + student.studentId;
+
+    const name = document.createElement('div');
+    name.textContent = 'Nama: ' + student.name;
+
+    const kelas = document.createElement('div');
+    kelas.textContent = 'Kelas: ' + (student.class || '-');
+
+    box.append(title, id, name, kelas);
+  }
+
+  function onScanSuccess(decodedText) {
+    const now = Date.now();
+
+    if (processing) return;
+    if (decodedText === lastText && now - lastTime < 5000) return;
+
+    processing = true;
+    lastText = decodedText;
+    lastTime = now;
+
+    const pin = getPin();
+    if (!pin) {
+      showMessage('Masukkan PIN guru terlebih dahulu.', 'error');
+      processing = false;
+      return;
+    }
+
+    showMessage('Memeriksa identitas siswa...', 'warning');
+
+    callApi('resolveStudent', {
+      pin: pin,
+      qrText: decodedText
+    })
+      .then((response) => {
+        if (!response || !response.ok) {
+          showMessage(response ? response.message : 'QR tidak valid.', 'error');
+          processing = false;
+          return;
+        }
+
+        const student = response.student;
+        showStudent(student);
+        saveAttendance(student);
+      })
+      .catch((error) => {
+        showMessage('Gagal membaca data: ' + error.message, 'error');
+        processing = false;
+      });
+  }
+
+  function saveAttendance(student) {
+    const teacher = document.getElementById('teacher').value.trim();
+    const subject = document.getElementById('subject').value.trim();
+    const selectedClass = document.getElementById('studentClass').value.trim();
+    const period = document.getElementById('period').value;
+    const status = document.getElementById('attendanceStatus').value;
+    const pin = getPin();
+
+    if (!pin || !teacher || !subject || !selectedClass || !period) {
+      showMessage(
+        'Lengkapi PIN guru, nama guru, mata pelajaran, kelas, dan sesi terlebih dahulu.',
+        'error'
+      );
+      processing = false;
+      return;
+    }
+
+    if (student.class &&
+        student.class.toLowerCase() !== selectedClass.toLowerCase()) {
+      showMessage('Kelas siswa tidak sesuai dengan kelas yang dipilih.', 'error');
+      processing = false;
+      return;
+    }
+
+    const data = {
+      pin: pin,
+      studentId: student.studentId,
+      name: student.name,
+      class: selectedClass,
+      teacher: teacher,
+      subject: subject,
+      period: period,
+      status: status,
+      capturedAt: new Date().toISOString()
+    };
+
+    callApi('submitAttendance', data)
+      .then((response) => {
+        if (!response) {
+          showMessage('Tidak ada respons dari server.', 'error');
+        } else if (!response.ok) {
+          showMessage(response.message || 'Absensi gagal disimpan.', 'error');
+        } else if (response.duplicate) {
+          showMessage('⚠ ' + response.message, 'warning');
+        } else {
+          showMessage(
+            '✓ ' + response.message + ' | ' +
+            response.student + ' | ' + response.time,
+            'success'
+          );
+        }
+        loadSummary();
+        processing = false;
+      })
+      .catch((error) => {
+        showMessage('Gagal menyimpan: ' + error.message, 'error');
+        processing = false;
+      });
+  }
+
+  async function startScanner() {
+    if (scannerRunning) return;
+
+    if (!getPin()) {
+      showMessage('Masukkan PIN guru terlebih dahulu.', 'error');
+      document.getElementById('teacherPin').focus();
+      return;
+    }
+
+    if (typeof Html5Qrcode === 'undefined') {
+      showMessage('Library QR Code gagal dimuat. Periksa koneksi internet.', 'error');
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showMessage(
+        'Browser tidak menyediakan akses kamera. Buka halaman melalui HTTPS menggunakan Chrome.',
+        'error'
+      );
+      return;
+    }
+
+    try {
+      showMessage('Memeriksa kamera...', 'warning');
+
+      if (!scanner) scanner = new Html5Qrcode('reader');
+
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || cameras.length === 0) {
+        throw new Error('Kamera tidak ditemukan.');
+      }
+
+      const backCamera = cameras.find(camera =>
+        /back|rear|environment|belakang/i.test(camera.label)
+      );
+      const cameraId = backCamera ? backCamera.id : cameras[0].id;
+
+      await scanner.start(
+        cameraId,
+        {
+          fps: 10,
+          qrbox: { width: 230, height: 230 },
+          aspectRatio: 1.0
+        },
+        onScanSuccess,
+        function() {}
+      );
+
+      scannerRunning = true;
+      document.getElementById('startButton').disabled = true;
+      showMessage('Kamera berhasil aktif. Silakan pindai QR Code siswa.', 'success');
+    } catch (error) {
+      console.error('CAMERA ERROR:', error);
+      showMessage(
+        'KAMERA GAGAL: ' + (error.name || 'Error') +
+        ' - ' + (error.message || String(error)),
+        'error'
+      );
+    }
+  }
+
+  async function stopScanner() {
+    try {
+      if (scanner && scannerRunning) {
+        await scanner.stop();
+        await scanner.clear();
+      }
+
+      scannerRunning = false;
+      document.getElementById('startButton').disabled = false;
+      showMessage('Kamera berhasil ditutup.', 'warning');
+    } catch (error) {
+      console.error('STOP CAMERA ERROR:', error);
+      showMessage('Gagal menutup kamera: ' + error.message, 'error');
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    checkConnection();
+    document.getElementById('teacherPin').addEventListener('change', loadSummary);
+    document.getElementById('teacherPin').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') loadSummary();
+    });
+  });
+</script>
+</body>
+</html>
